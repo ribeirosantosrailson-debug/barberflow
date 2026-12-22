@@ -231,7 +231,7 @@
           <i data-lucide="calendar-clock" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Barbeiro</span>
         </button>
-        <button data-role="owner" class="role-btn flex-1 sm:flex-none justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+        <button data-role="owner" class="hidden role-btn flex-1 sm:flex-none justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition items-center gap-1 sm:gap-1.5 whitespace-nowrap">
           <i data-lucide="store" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Dono</span>
         </button>
@@ -973,6 +973,10 @@
       applyBrandTheme();
       // Update top role buttons
       document.querySelectorAll(".role-btn").forEach(btn => {
+        if (btn.dataset.role === "owner") {
+          btn.className = "hidden role-btn";
+          return;
+        }
         const active = btn.dataset.role === state.activeRole;
         btn.className = `role-btn flex-1 sm:flex-none justify-center px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
           active ? "bg-brand text-white shadow-brand" : "text-zinc-400 hover:text-white hover:bg-white/5"
@@ -2015,7 +2019,7 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>Lembrete automático ATIVO · envia ${shop.automation.leadHours === 24 ? "1 dia antes" : shop.automation.leadHours + "h antes"} sem você clicar</span>
               </div>
-              <button id="btn-go-auto" class="text-[11px] font-extrabold underline shrink-0">Configurar</button>
+              <!-- Configurar (Dono oculto temporariamente) -->
             </div>
           ` : ''}
 
@@ -2086,16 +2090,6 @@
       if (selB) selB.addEventListener("change", e => { ui.barberViewId = e.target.value; render(); });
       const selD = document.getElementById("sel-barber-date");
       if (selD) selD.addEventListener("change", e => { ui.barberViewDate = e.target.value; render(); });
-      const goAutoBtn = document.getElementById("btn-go-auto");
-      if (goAutoBtn) {
-        goAutoBtn.addEventListener("click", () => {
-          state.activeRole = "owner";
-          ui.ownerTab = "automation";
-          saveState();
-          render();
-        });
-      }
-
       document.querySelectorAll("[data-dismiss-notif]").forEach(el => {
         el.addEventListener("click", () => {
           const n = (state.notifications || []).find(x => x.id === el.dataset.dismissNotif);
@@ -3026,7 +3020,7 @@
                   <div class="text-xs text-zinc-400 mb-4">${s.barbers.length} barbeiros · ${s.services.length} serviços · ${sbCount} agendamentos</div>
                   <div class="flex items-center gap-2">
                     <button data-open-shop="${s.id}" data-target-role="client" class="flex-1 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition">Ver app cliente</button>
-                    <button data-open-shop="${s.id}" data-target-role="owner" class="flex-1 py-2 rounded-xl text-xs font-bold text-white transition" style="background:${s.brandColor}">Abrir painel dono</button>
+                    <button data-open-shop="${s.id}" data-target-role="barber" class="flex-1 py-2 rounded-xl text-xs font-bold text-white transition" style="background:${s.brandColor}">Ver agenda barbeiro</button>
                   </div>
                 </div>
               `;
@@ -3138,6 +3132,8 @@
         ui.splashDone = true;
       }
     } catch (e) {}
+
+    if (state.activeRole === "owner") state.activeRole = "client";
 
     // Boot
     render();
